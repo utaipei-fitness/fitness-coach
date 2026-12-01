@@ -1,0 +1,49 @@
+/* ═══ 阻力訓練動作庫 ═══ */
+
+.exercise-library .ex-cat {
+  margin: 16px 0 0;
+  font-size: 1.05rem;
+}
+
+.exercise-library .ex-cat .muted {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.exercise-library .home-steps {
+  margin: 8px 0 0;
+}
+
+.exercise-library .home-step {
+  background: var(--bg);
+}
+
+/* 動作代號（L01）比步驟編號寬 */
+.home-step-no.ex-code {
+  width: auto;
+  min-width: 40px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.exercise-detail h1 {
+  margin-bottom: 0;
+}
+
+.ex-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 16px 0;
+  max-width: 720px;
+}
+
+.ex-facts dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ex-facts dd {
+  margin: 0;
+}

@@ -56,11 +56,13 @@ fitness_coach/
 ├── config/                 ★ 人寫的設定檔（可以用 // 註解）
 │   ├── settings.json       全域預設值：容許角度、維持時間、逾時、MET、模型、鏡像模式…
 │   ├── angles.json         角度定義：每個可檢查的角度用哪些關鍵點計算
-│   └── routine.json        健身操步驟清單：每一步檢查哪些角度、容許值、提示文字
+│   ├── routine.json        健身操步驟清單：每一步檢查哪些角度、容許值、提示文字
+│   └── exercises.json      阻力訓練動作庫：動作清單、分類、跟練重複次數
 ├── generated/              ★ 程式產生的資料，不要手改
 │   ├── reference-poses.json  標準影片逐幀骨架（建置工具產生；目標角度在載入時即時計算）
 │   └── clips/              每一步的示範片段 mp4 與 index.json（npm run clips 產生；正式網站只放這些片段）
 ├── assets/reference/       標準示範影片（不進 git）；_test-user.mp4 = 測試用的使用者影片
+├── assets/exercises/       阻力訓練動作庫的示範影片（代號.mp4，進 git、會上網站）
 ├── scripts/
 │   ├── setup-mediapipe.mjs 自動準備 MediaPipe 執行檔與模型（dev/build 前自動執行）
 │   └── export-clips.mjs    剪出每一步的示範片段（用 macOS 內建 avconvert）
@@ -73,7 +75,10 @@ fitness_coach/
 │   │   ├── schema.ts       三個設定檔的格式規格（zod）
 │   │   ├── messages.ts     中文錯誤訊息、欄位中文名稱、打錯字建議
 │   │   ├── load.ts         解析 → 檢查 → 跨檔檢查 → 套用預設值，產生 AppConfig（純函式）
-│   │   └── bundled.ts      把 config/*.json 打包進網頁並呼叫 load.ts
+│   │   ├── bundled.ts      把 config/*.json 打包進網頁並呼叫 load.ts
+│   │   └── exercises.ts    exercises.json 的格式規格與檢查（獨立於上面三個設定檔）
+│   ├── exercise/
+│   │   └── library.ts      動作庫：設定檔 ↔ 示範影片網址、示範骨架的分析結果快取
 │   ├── pose/               姿態估計
 │   │   ├── landmarks.ts    MediaPipe 33 個關鍵點名稱、中文名、虛擬點（兩肩／兩髖中點）
 │   │   ├── types.ts        PoseFrame：全專案共用的姿態資料格式
@@ -117,6 +122,7 @@ fitness_coach/
 │       │   ├── ring.ts / debug-panel.ts  進度圓環、除錯面板（快捷鍵 D）
 │       │   ├── finish-view.ts  結束後的成績表
 │       │   └── practice.css   練習畫面樣式（橫放左右、直放上下）
+│       ├── exercise/       阻力訓練動作庫：首頁清單、動作頁（exercise-library.ts）
 │       ├── live-view.ts    即時骨架畫面（全螢幕、FPS、每幀處理時間）
 │       ├── skeleton.ts     在 canvas 上畫骨架（可個別指定肢段顏色）
 │       └── perf-meter.ts   FPS 與每幀處理時間量測
@@ -162,6 +168,7 @@ config/*.json → 設定檢查（src/config）→ AppConfig ─┐
 - **雲端語音**：`scripts/generate-voices.mjs` 依 `voice-phrases.ts` 的句子產生音檔；網站播放順序：雲端音檔 → 裝置內建語音。金鑰只放 `.env.local`（`*.local` 已在 .gitignore），絕不寫進程式或文件。
 - **語音風格**：使用者要「自然、有活力、只講重點」（刻意的口令腔不要），提供女聲／男聲；不要「很好／完成」等多餘的話。
 - **自選影片跟練**（`src/follow/`、`src/ui/follow/`、`storage/video-library.ts`）：使用者的影片只在他的裝置上分析與儲存。和整套練習不同，沒有「步驟」，而是影片從頭播到尾、每一刻比對；比對角度與寬容度在 `settings.json` 的 `follow`。示範影片要在點擊當下用 `unlockedVideo()` 建立，iPhone 才能播放影片聲音。
+- **阻力訓練動作庫**（`config/exercises.json`、`assets/exercises/`、`src/exercise/`、`src/ui/exercise/`）：每個動作一支約 5 秒的示範影片，跟練時重複播放 `loops` 次，畫面與計分沿用自選影片跟練（`showFollow` 的 `loops`、`subtitle`）。示範骨架不預先產生：使用者第一次開某個動作時在他的裝置上分析一次，存在 IndexedDB（代號 `lib-動作代號`，不會出現在「我的影片」）；影片檔或 `follow.fps`／姿態模型變了會自動重新分析。新增動作：影片放 `assets/exercises/代號.mp4` → `exercises.json` 加一筆 → `npm run check`。
 - **步驟類型**（`config/routine.json`）：`static` 靜態維持、`dynamic` 依序經過檢查點、`follow` 跟做（正面量不準角度的動作，人在畫面中做滿秒數即可，不判定角度）。
 - 正面拍攝時，往後蹲的後腳踝常被身體擋住（看不清楚 → 判定暫停）。這類動作只檢查看得清楚的關節；新增動作後，`reference-integration.test.ts` 會抓出這種問題。
 - **角度類型**（`config/angles.json`）：

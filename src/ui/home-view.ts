@@ -7,7 +7,9 @@ import logoUrl from '../assets/utaipei-logo.png';
 import { getChosenCameraId, listCameras, setChosenCameraId } from '../input/video-source';
 import { VARIANT_NAMES, type Variant } from '../reference/reference-data';
 import type { SavedVideo } from '../storage/video-library';
+import type { Exercise, ExercisesFile } from '../config/exercises';
 import { configSummary } from './config-summary';
+import { exerciseLibrarySection } from './exercise/exercise-library';
 import { myVideosSection } from './follow/my-videos';
 import { el } from './dom';
 
@@ -23,6 +25,8 @@ export interface HomeActions {
   /** 自選影片跟練 */
   onFollowNew(file: File): void;
   onFollowPlay(saved: SavedVideo, video: Blob): void;
+  /** 阻力訓練動作庫：點了某個動作 */
+  onExercise(exercise: Exercise): void;
 }
 
 export interface HomeState {
@@ -34,6 +38,8 @@ export interface HomeState {
   variants: Variant[];
   /** 目前版本的步驟 */
   steps: ResolvedStep[];
+  /** 阻力訓練動作庫（config/exercises.json） */
+  exercises: ExercisesFile;
 }
 
 const TYPE_NAMES = { static: '靜態', dynamic: '動態', follow: '跟做' } as const;
@@ -229,6 +235,7 @@ export function renderHome(root: HTMLElement, config: AppConfig, state: HomeStat
       ),
       el('h2', { class: 'home-section-title' }, '動作列表', el('span', { class: 'muted' }, '　點任一動作可以單獨練習')),
       el('ol', { class: 'home-steps' }, ...stepCards),
+      exerciseLibrarySection(state.exercises, (e) => actions.onExercise(e)),
       myVideosSection(
         {
           onNew: (file) => actions.onFollowNew(file),

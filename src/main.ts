@@ -1,6 +1,8 @@
 // 網頁進入點：載入並檢查設定檔 → 準備標準動作資料（站姿版／坐姿版）→ 首頁 → 練習 → 結果 → 存紀錄。
 import './style.css';
 import { loadBundledConfig } from './config/bundled';
+import { loadBundledExercises } from './exercise/library';
+import { renderExerciseDetail } from './ui/exercise/exercise-library';
 import type { AppConfig, ResolvedStep } from './config/load';
 import type { Session } from './engine/step-engine';
 import { loadMusicOn, setupMusic } from './feedback/music';
@@ -72,6 +74,9 @@ async function main(): Promise<void> {
   const result = loadBundledConfig();
   if (!result.ok) return renderConfigErrors(root, result.errors);
   const config = result.config;
+  const exercisesResult = loadBundledExercises();
+  if (!exercisesResult.ok) return renderConfigErrors(root, exercisesResult.errors);
+  const exercises = exercisesResult.file;
   setupMusic(musicUrl(config.routine.reference), config.settings.music, loadMusicOn(config.settings.music.enabled));
 
   const hasSeated = config.routine.seatedSteps !== undefined;
@@ -93,6 +98,7 @@ async function main(): Promise<void> {
         variant,
         variants: hasSeated ? (['standing', 'seated'] as Variant[]) : [],
         steps: prepared.ok ? prepared.steps : (stepsFor(config, variant) ?? config.routine.steps),
+        exercises,
       },
       {
         onPractice: () => practice(() => openCamera(config.settings.camera)),
@@ -122,6 +128,14 @@ async function main(): Promise<void> {
             onCancel: () => void goHome(),
           }),
         onFollowPlay: (saved, video) => void follow(saved, video, unlockedVideo(video)),
+        onExercise: (exercise) =>
+          renderExerciseDetail(root, config, exercise, exercises.loops, {
+            onStart: (saved, video) => {
+              primeSpeech();
+              void follow(saved, video, unlockedVideo(video), { loops: exercises.loops, subtitle: '阻力訓練動作庫' });
+            },
+            onBack: () => void goHome(),
+          }),
       },
     );
   };
@@ -142,7 +156,12 @@ async function main(): Promise<void> {
   };
 
   /** 自選影片跟練：refVideo 要在點擊當下建立（unlockedVideo），才能播放影片聲音 */
-  const follow = async (saved: SavedVideo, videoBlob: Blob, refVideo: HTMLVideoElement): Promise<void> => {
+  const follow = async (
+    saved: SavedVideo,
+    videoBlob: Blob,
+    refVideo: HTMLVideoElement,
+    extra: { loops?: number; subtitle?: string } = {},
+  ): Promise<void> => {
     let source: VideoSource;
     try {
       source = await openCamera(config.settings.camera);
@@ -155,12 +174,13 @@ async function main(): Promise<void> {
       saved,
       refVideo,
       source,
+      ...extra,
       onExit: () => void goHome(),
       onFinish: (summary) =>
         renderFollowFinish(root, saved.name, summary, {
           again: () => {
             primeSpeech();
-            void follow(saved, videoBlob, unlockedVideo(videoBlob));
+            void follow(saved, videoBlob, unlockedVideo(videoBlob), extra);
           },
           home: () => void goHome(),
         }),

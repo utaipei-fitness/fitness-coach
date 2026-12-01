@@ -16,6 +16,9 @@ export interface SavedVideo {
   fileSize: number;
 }
 
+/** 動作庫（內建示範影片）分析結果的代號開頭；這些不會出現在「我的影片」 */
+export const LIBRARY_PREFIX = 'lib-';
+
 const DB_NAME = 'fitness-coach';
 const STORE = 'videos';
 
@@ -48,7 +51,7 @@ function run<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => IDBRequ
 export async function listVideos(): Promise<SavedVideo[]> {
   try {
     const all = await run<SavedVideo[]>('readonly', (s) => s.getAll() as IDBRequest<SavedVideo[]>);
-    return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return all.filter((v) => !v.id.startsWith(LIBRARY_PREFIX)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   } catch {
     return [];
   }

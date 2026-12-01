@@ -23,6 +23,10 @@ export interface FollowOptions {
   /** 示範影片（已在點擊當下「解鎖」過，可以有聲音播放） */
   refVideo: HTMLVideoElement;
   source: VideoSource;
+  /** 示範影片重複播放幾次（動作庫的短影片用）；不給就是播 1 次 */
+  loops?: number;
+  /** 標題下方的小字；不給就是「自選影片跟練」 */
+  subtitle?: string;
   onExit(): void;
   onFinish(summary: FollowSummary): void;
 }
@@ -69,7 +73,9 @@ export function showFollow(root: HTMLElement, opts: FollowOptions): void {
 
   // ── 版面（沿用練習畫面的樣式） ──
   const title = el('h1', { class: 'pr-step-name' }, saved.name);
-  const sub = el('p', { class: 'pr-step-desc' }, '自選影片跟練');
+  const loops = Math.max(1, opts.loops ?? 1);
+  const subtitle = opts.subtitle ?? '自選影片跟練';
+  const sub = el('p', { class: 'pr-step-desc' }, subtitle);
   const timeBar = el('div', { class: 'fv-time' }, el('div', { class: 'fv-time-fill' }));
   const timeText = el('span', { class: 'fv-time-text' });
   const soundButton = el('button', { class: 'pr-icon-btn', title: '影片聲音開／關' }, '🎵');
@@ -116,6 +122,9 @@ export function showFollow(root: HTMLElement, opts: FollowOptions): void {
   let stopLoop = () => {};
   let closed = false;
   let lastUi = 0;
+  /** 已經播完幾次（重複播放時用） */
+  let loopsDone = 0;
+  const oneDuration = () => refVideo.duration || saved.durationSec;
   const live: number[] = [];
   const gate = new SetupGate(settings.setup.holdMs);
   const required = pointsForAngles(settings.follow.angles.map((id) => config.angles[id]!).filter(Boolean));
@@ -166,9 +175,15 @@ export function showFollow(root: HTMLElement, opts: FollowOptions): void {
     if (phase === 'done') return;
     phase = 'done';
     close();
-    opts.onFinish(scorer.summary(refVideo.duration || saved.durationSec));
+    opts.onFinish(scorer.summary(oneDuration() * loops));
   };
-  refVideo.addEventListener('ended', finish);
+  refVideo.addEventListener('ended', () => {
+    if (loopsDone + 1 >= loops) return finish();
+    // 還沒播滿次數：從頭再播一次
+    loopsDone++;
+    refVideo.currentTime = 0;
+    void refVideo.play().catch(() => finish());
+  });
 
   // ── 畫面繪製 ──
   const drawRef = () => {
@@ -252,7 +267,7 @@ export function showFollow(root: HTMLElement, opts: FollowOptions): void {
     if (phase !== 'playing') return;
     const videoT = refVideo.currentTime;
     const m = scorer.evaluate(frame, videoT);
-    if (!refVideo.paused) scorer.record(m, videoT);
+    if (!refVideo.paused) scorer.record(m, loopsDone * oneDuration() + videoT);
     drawUser(frame, m);
     if (m.score !== null) {
       live.push(m.score);
@@ -260,9 +275,11 @@ export function showFollow(root: HTMLElement, opts: FollowOptions): void {
     }
 
     if (uiTick) {
-      const duration = refVideo.duration || saved.durationSec;
-      (timeBar.firstChild as HTMLElement).style.width = `${(videoT / duration) * 100}%`;
-      timeText.textContent = `${fmt(videoT)} / ${fmt(duration)}`;
+      const duration = oneDuration() * loops;
+      const elapsed = loopsDone * oneDuration() + videoT;
+      (timeBar.firstChild as HTMLElement).style.width = `${(elapsed / duration) * 100}%`;
+      timeText.textContent = `${fmt(elapsed)} / ${fmt(duration)}`;
+      if (loops > 1) sub.textContent = `${subtitle}・第 ${loopsDone + 1}／${loops} 次`;
       const avg = live.length ? Math.round(live.reduce((a, b) => a + b, 0) / live.length) : null;
       ring.set((avg ?? 0) / 100, avg === null ? '—' : String(avg), avg === null ? '' : '分');
       if (!frame) {

@@ -8,6 +8,15 @@ z.config(z.locales.zhTW());
 
 /** 欄位名稱的中文說明，錯誤訊息會顯示成「tolerance（容許角度）」 */
 export const FIELD_LABELS: Record<string, string> = {
+  // exercises.json（阻力訓練動作庫）
+  loops: '跟練重複次數',
+  categories: '分類',
+  exercises: '動作清單',
+  category: '分類代號',
+  en: '英文名稱',
+  pattern: '動作模式',
+  equipment: '器材',
+  view: '示範方向',
   // settings.json
   judge: '判定標準',
   toleranceDeg: '預設容許角度',

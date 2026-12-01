@@ -1,0 +1,33 @@
+{
+  // ── 阻力訓練動作庫 ──
+  // 首頁「阻力訓練動作庫」列出的動作。每個動作對應 assets/exercises/ 裡的一支示範影片（檔名 = 代號.mp4）。
+  // 新增動作：把影片放進 assets/exercises/，在下面 exercises 加一筆，執行 npm run check 確認沒有打錯。
+  // 還沒有影片的動作先不要加（測試會提醒找不到影片）。
+
+  "loops": 4,               // 跟練時示範影片重複播放幾次（每支影片約 5 秒，4 次 = 約 20 秒）
+
+  // 分類（顯示順序就是這裡的順序）
+  "categories": [
+    { "id": "lower", "name": "下肢" },
+    { "id": "upper", "name": "上肢" },
+    { "id": "core",  "name": "核心" },
+    { "id": "aux",   "name": "選配輔助" },
+  ],
+
+  // view = 示範影片的拍攝方向（提醒練習者用同樣方向面對鏡頭）
+  //   side = 側面、front = 正面、floor = 地板動作（側面低機位）
+  "exercises": [
+    { "id": "L01", "category": "lower", "name": "徒手深蹲",             "en": "Bodyweight Squat",                         "pattern": "雙側蹲",     "equipment": "無",                 "view": "side"  },
+    { "id": "L02", "category": "lower", "name": "分腿蹲",               "en": "Split Squat",                              "pattern": "分腿蹲",     "equipment": "無",                 "view": "side"  },
+    { "id": "L03", "category": "lower", "name": "後跨弓箭步",           "en": "Reverse Lunge",                            "pattern": "弓箭步",     "equipment": "無",                 "view": "side"  },
+    { "id": "L04", "category": "lower", "name": "側弓箭步",             "en": "Lateral Lunge",                            "pattern": "側向弓箭步", "equipment": "無",                 "view": "front" },
+    { "id": "L05", "category": "lower", "name": "登階",                 "en": "Step-Up",                                  "pattern": "登階",       "equipment": "穩固踏台",           "view": "side"  },
+    { "id": "L06", "category": "lower", "name": "徒手髖鉸鏈",           "en": "Bodyweight Hip Hinge",                     "pattern": "髖鉸鏈",     "equipment": "無",                 "view": "side"  },
+    { "id": "L07", "category": "lower", "name": "徒手單腳羅馬尼亞硬舉", "en": "Bodyweight Single-Leg Romanian Deadlift",  "pattern": "單腳髖鉸鏈", "equipment": "無",                 "view": "side"  },
+    { "id": "L08", "category": "lower", "name": "臀橋",                 "en": "Glute Bridge",                             "pattern": "髖伸展",     "equipment": "無",                 "view": "floor" },
+    { "id": "L09", "category": "lower", "name": "仰臥滑動腿彎舉",       "en": "Sliding Leg Curl",                         "pattern": "膝屈曲",     "equipment": "滑盤或毛巾",         "view": "floor" },
+    { "id": "L10", "category": "lower", "name": "站姿提踵",             "en": "Standing Calf Raise",                      "pattern": "踝蹠屈",     "equipment": "無，可扶穩固支架",   "view": "side"  },
+
+    { "id": "U03", "category": "upper", "name": "站姿彈力帶划船",       "en": "Standing Resistance Band Row",             "pattern": "水平拉",     "equipment": "彈力帶、身前固定點", "view": "side"  },
+  ],
+}

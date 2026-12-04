@@ -28,6 +28,7 @@
     { "id": "L09", "category": "lower", "name": "仰臥滑動腿彎舉",       "en": "Sliding Leg Curl",                         "pattern": "膝屈曲",     "equipment": "滑盤或毛巾",         "view": "floor" },
     { "id": "L10", "category": "lower", "name": "站姿提踵",             "en": "Standing Calf Raise",                      "pattern": "踝蹠屈",     "equipment": "無，可扶穩固支架",   "view": "side"  },
 
+    { "id": "U01", "category": "upper", "name": "伏地挺身",             "en": "Push-Up",                                  "pattern": "水平推",     "equipment": "無",                 "view": "floor" },
     { "id": "U03", "category": "upper", "name": "站姿彈力帶划船",       "en": "Standing Resistance Band Row",             "pattern": "水平拉",     "equipment": "彈力帶、身前固定點", "view": "side"  },
   ],
 }
